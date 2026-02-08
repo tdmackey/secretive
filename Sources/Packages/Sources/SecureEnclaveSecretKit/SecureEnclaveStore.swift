@@ -167,6 +167,18 @@ extension SecureEnclave {
             await reloadSecrets()
         }
 
+        @discardableResult
+        public func trade(secret: Secret, toAuthentication authentication: AuthenticationRequirement) async throws -> Secret {
+            let newAttributes = Attributes(
+                keyType: secret.attributes.keyType,
+                authentication: authentication,
+                publicKeyAttribution: secret.attributes.publicKeyAttribution
+            )
+            let newSecret = try await create(name: secret.name, attributes: newAttributes)
+            try await delete(secret: secret)
+            return newSecret
+        }
+
         public func update(secret: Secret, name: String, attributes: Attributes) async throws {
             let updateQuery = KeychainDictionary([
                 kSecClass: Constants.keyClass,

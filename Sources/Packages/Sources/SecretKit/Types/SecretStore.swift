@@ -62,6 +62,15 @@ public protocol SecretStoreModifiable<SecretType>: SecretStore {
     ///   - attributes: The new attributes for the secret.
     func update(secret: SecretType, name: String, attributes: Attributes) async throws
 
+    /// Trades a secret for a new one with a different authentication requirement.
+    /// - Parameters:
+    ///   - secret: The ``Secret`` to trade.
+    ///   - authentication: The new authentication requirement for the replacement key.
+    /// - Returns: The newly created ``Secret``.
+    /// - Note: This creates a new key and deletes the old one. The public key will change.
+    @discardableResult
+    func trade(secret: SecretType, toAuthentication authentication: AuthenticationRequirement) async throws -> SecretType
+
     var supportedKeyTypes: KeyAvailability { get }
 
 }

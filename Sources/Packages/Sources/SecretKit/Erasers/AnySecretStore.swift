@@ -64,12 +64,14 @@ public final class AnySecretStoreModifiable: AnySecretStore, SecretStoreModifiab
     private let _create: @Sendable (String, Attributes) async throws -> AnySecret
     private let _delete: @Sendable (AnySecret) async throws -> Void
     private let _update: @Sendable (AnySecret, String, Attributes) async throws -> Void
+    private let _trade: @Sendable (AnySecret, AuthenticationRequirement) async throws -> AnySecret
     private let _supportedKeyTypes: @Sendable () -> KeyAvailability
 
     public init<SecretStoreType>(_ secretStore: SecretStoreType) where SecretStoreType: SecretStoreModifiable {
         _create = { AnySecret(try await secretStore.create(name: $0, attributes: $1)) }
         _delete = { try await secretStore.delete(secret: $0.base as! SecretStoreType.SecretType) }
         _update = { try await secretStore.update(secret: $0.base as! SecretStoreType.SecretType, name: $1, attributes: $2) }
+        _trade = { AnySecret(try await secretStore.trade(secret: $0.base as! SecretStoreType.SecretType, toAuthentication: $1)) }
         _supportedKeyTypes = { secretStore.supportedKeyTypes }
         super.init(secretStore)
     }
@@ -85,6 +87,11 @@ public final class AnySecretStoreModifiable: AnySecretStore, SecretStoreModifiab
 
     public func update(secret: AnySecret, name: String, attributes: Attributes) async throws {
         try await _update(secret, name, attributes)
+    }
+
+    @discardableResult
+    public func trade(secret: AnySecret, toAuthentication authentication: AuthenticationRequirement) async throws -> AnySecret {
+        try await _trade(secret, authentication)
     }
 
     public var supportedKeyTypes: KeyAvailability {

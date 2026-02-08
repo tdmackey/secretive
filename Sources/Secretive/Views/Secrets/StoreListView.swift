@@ -17,6 +17,10 @@ struct StoreListView: View {
         activeSecret = storeList.allSecrets.first(where: { $0.id == secret.id })
     }
 
+    private func secretTraded(secret: AnySecret?) {
+        activeSecret = secret ?? nextDefaultSecret
+    }
+
     var body: some View {
         NavigationSplitView {
             List(selection: $activeSecret) {
@@ -29,6 +33,7 @@ struct StoreListView: View {
                                     secret: secret,
                                     deletedSecret: secretDeleted,
                                     renamedSecret: secretRenamed,
+                                    tradedSecret: secretTraded,
                                 )
                             }
                         }

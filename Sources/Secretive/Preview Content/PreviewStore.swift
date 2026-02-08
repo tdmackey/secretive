@@ -106,6 +106,10 @@ extension Preview {
 
         func update(secret: Preview.Secret, name: String, attributes: Attributes) throws {
         }
+
+        func trade(secret: Preview.Secret, toAuthentication authentication: AuthenticationRequirement) throws -> Preview.Secret {
+            fatalError()
+        }
     }
 }
 

@@ -8,9 +8,11 @@ struct SecretListItemView: View {
     
     @State var isDeleting: Bool = false
     @State var isRenaming: Bool = false
-    
+    @State var isTrading: Bool = false
+
     var deletedSecret: (AnySecret) -> Void
     var renamedSecret: (AnySecret) -> Void
+    var tradedSecret: (AnySecret?) -> Void
     
     var body: some View {
         NavigationLink(value: secret) {
@@ -36,11 +38,20 @@ struct SecretListItemView: View {
                 deletedSecret(secret)
             }
         }
+        .showingTradeConfirmation(isPresented: $isTrading, secret, store as? AnySecretStoreModifiable) { newSecret in
+            tradedSecret(newSecret)
+        }
         .contextMenu {
             if store is AnySecretStoreModifiable {
                 Button(action: { isRenaming = true }) {
                     Image(systemName: "pencil")
                     Text(.secretListEditButton)
+                }
+                if secret.authenticationRequirement.required {
+                    Button(action: { isTrading = true }) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                        Text(.secretListTradeToNotifyOnlyButton)
+                    }
                 }
                 Button(action: { isDeleting = true }) {
                     Image(systemName: "trash")
